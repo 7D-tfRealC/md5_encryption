@@ -1,11 +1,4 @@
-# md5_encryption — Ứng dụng `coffe`: băm mật khẩu bằng MD5 với Python + SQLite
 
-Dự án học tập minh họa **toàn bộ quá trình xử lý mật khẩu bằng MD5**: từ lúc
-người dùng đăng ký, mật khẩu được trộn salt, băm thành chuỗi 32 ký tự hex,
-lưu vào database, cho tới lúc đăng nhập chương trình băm lại và so
-sánh để xác thực — mà không bao giờ lưu mật khẩu gốc.
-
-## 🚀 Chạy thử ngay trên Web (không cần cài đặt)
 
 ### 👉 https://7d-tfrealc.github.io/md5_encryption/
 

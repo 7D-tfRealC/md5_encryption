@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>coffe — Băm mật khẩu bằng MD5 | md5_encryption</title>
+  <meta name="description" content="Ứng dụng web demo băm mật khẩu bằng MD5 có salt: đăng ký, đăng nhập, đổi mật khẩu, xem database. Chạy ngay trên trình duyệt, không cần cài đặt.">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%98%95%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 64 64" width="54" height="54" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">
+          <path d="M10 26h36v14a12 12 0 0 1-12 12h-12A12 12 0 0 1 10 40V26z"/>
+          <path d="M46 30h4a8 8 0 0 1 0 16h-5"/>
+          <path d="M20 18c0-3 3-3 3-6M30 18c0-3 3-3 3-6M40 18c0-3 3-3 3-6"/>
+          <path d="M8 58h44"/>
+        </svg>
+      </div>
+      <div>
+        <h1>coffe</h1>
+        <p class="tagline">Băm mật khẩu bằng <strong>MD5 có salt</strong> — chạy thử ngay trên trình duyệt, không cần cài đặt gì.</p>
+      </div>
+      <div id="session-chip" class="session-chip hidden">
+        <span>Xin chào, <strong id="session-user"></strong></span>
+        <button id="logout-btn" type="button">Đăng xuất</button>
+      </div>
+    </div>
+    <div class="flow" aria-label="Quy trình băm mật khẩu">
+      <span class="flow-step">Mật khẩu gốc</span><span class="flow-arrow">+</span>
+      <span class="flow-step">Salt ngẫu nhiên</span><span class="flow-arrow">→</span>
+      <span class="flow-step flow-md5">MD5("salt:mật_khẩu")</span><span class="flow-arrow">→</span>
+      <span class="flow-step">Hash 32 ký tự hex</span><span class="flow-arrow">→</span>
+      <span class="flow-step">Lưu vào database</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="warning" role="note">
+      <strong>Lưu ý học tập:</strong> MD5 là hàm <em>băm một chiều</em>, không phải mã hóa hai chiều,
+      và không còn an toàn cho mật khẩu thật. Đừng dùng mật khẩu thật của bạn để thử demo này.
+      Giải thích đầy đủ nằm trong <a href="https://github.com/7D-tfRealC/md5_encryption#readme" target="_blank" rel="noopener">README của repo</a>.
+    </div>
+
+    <nav class="tabs" role="tablist" aria-label="Chức năng">
+      <button class="tab active" data-tab="register" role="tab" type="button">Đăng ký</button>
+      <button class="tab" data-tab="login" role="tab" type="button">Đăng nhập</button>
+      <button class="tab" data-tab="change" role="tab" type="button">Đổi mật khẩu</button>
+      <button class="tab" data-tab="database" role="tab" type="button">Database <span id="db-count" class="badge">0</span></button>
+      <button class="tab" data-tab="demo" role="tab" type="button">Demo MD5</button>
+    </nav>
+
+    <div id="message" class="message hidden" role="status"></div>
+
+    <!-- ĐĂNG KÝ -->
+    <section id="panel-register" class="panel active">
+      <h2>Đăng ký tài khoản</h2>
+      <p class="hint">Chương trình sinh salt ngẫu nhiên, tính <code>MD5("salt:mật_khẩu")</code> rồi chỉ lưu salt + hash vào database. Mật khẩu gốc không được lưu ở bất kỳ đâu.</p>
+      <form id="register-form" autocomplete="off">
+        <label>Tên đăng nhập
+          <input name="username" required minlength="3" maxlength="30" placeholder="Ví dụ: dat" autocomplete="username">
+        </label>
+        <label>Mật khẩu (ít nhất 6 ký tự)
+          <input name="password" type="password" required minlength="6" placeholder="Nhập mật khẩu thử, đừng dùng mật khẩu thật" autocomplete="new-password">
+        </label>
+        <label>Nhập lại mật khẩu
+          <input name="confirm" type="password" required minlength="6" placeholder="Nhập lại mật khẩu" autocomplete="new-password">
+        </label>
+        <button class="primary" type="submit">Đăng ký</button>
+      </form>
+      <div id="register-result" class="result hidden"></div>
+    </section>
+
+    <!-- ĐĂNG NHẬP -->
+    <section id="panel-login" class="panel">
+      <h2>Đăng nhập</h2>
+      <p class="hint">Chương trình lấy salt trong database, băm lại mật khẩu bạn vừa nhập và so sánh với hash đã lưu. Hai hash bằng nhau nghĩa là mật khẩu đúng.</p>
+      <form id="login-form" autocomplete="off">
+        <label>Tên đăng nhập
+          <input name="username" required placeholder="Tên đăng nhập đã đăng ký" autocomplete="username">
+        </label>
+        <label>Mật khẩu
+          <input name="password" type="password" required placeholder="Mật khẩu của bạn" autocomplete="current-password">
+        </label>
+        <button class="primary" type="submit">Đăng nhập</button>
+      </form>
+      <div id="login-result" class="result hidden"></div>
+    </section>
+
+    <!-- ĐỔI MẬT KHẨU -->
+    <section id="panel-change" class="panel">
+      <h2>Đổi mật khẩu</h2>
+      <p class="hint">Phải xác thực mật khẩu cũ trước. Mỗi lần đổi, chương trình sinh salt mới hoàn toàn nên hash mới không liên quan gì tới hash cũ.</p>
+      <form id="change-form" autocomplete="off">
+        <label>Tên đăng nhập
+          <input name="username" required placeholder="Tên đăng nhập" autocomplete="username">
+        </label>
+        <label>Mật khẩu cũ
+          <input name="oldPassword" type="password" required placeholder="Mật khẩu hiện tại" autocomplete="current-password">
+        </label>
+        <label>Mật khẩu mới (ít nhất 6 ký tự)
+          <input name="newPassword" type="password" required minlength="6" placeholder="Mật khẩu mới" autocomplete="new-password">
+        </label>
+        <label>Nhập lại mật khẩu mới
+          <input name="confirm" type="password" required minlength="6" placeholder="Nhập lại mật khẩu mới" autocomplete="new-password">
+        </label>
+        <button class="primary" type="submit">Đổi mật khẩu</button>
+      </form>
+      <div id="change-result" class="result hidden"></div>
+    </section>
+
+    <!-- DATABASE -->
+    <section id="panel-database" class="panel">
+      <h2>Database người dùng</h2>
+      <p class="hint">
+        Đây là toàn bộ dữ liệu được lưu: chỉ có username, salt và hash MD5 — không có cột mật khẩu gốc.
+        Trên bản Web, database nằm trong <code>localStorage</code> của chính trình duyệt bạn đang dùng,
+        nên mỗi trình duyệt/máy có dữ liệu riêng (bản Python trong repo dùng SQLite thật).
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>ID</th><th>Username</th><th>Salt (32 hex)</th><th>Password hash MD5 (32 hex)</th><th>Tạo lúc</th></tr>
+          </thead>
+          <tbody id="users-body"></tbody>
+        </table>
+        <p id="users-empty" class="empty">Database đang trống — hãy sang tab Đăng ký tạo tài khoản đầu tiên.</p>
+      </div>
+      <button id="clear-db-btn" class="danger" type="button">Xóa toàn bộ dữ liệu demo</button>
+    </section>
+
+    <!-- DEMO -->
+    <section id="panel-demo" class="panel">
+      <h2>Demo băm MD5</h2>
+      <p class="hint">Nhập chuỗi bất kỳ để xem hash MD5 của nó. Băm lại cùng một chuỗi luôn cho cùng một kết quả, nhưng không có cách nào "giải mã" ngược từ hash ra chuỗi gốc. Thử đổi một ký tự và xem hash thay đổi hoàn toàn.</p>
+      <form id="demo-form" autocomplete="off">
+        <label>Chuỗi cần băm
+          <input name="text" placeholder="Ví dụ: 123456" value="123456">
+        </label>
+        <button class="primary" type="submit">Băm MD5</button>
+      </form>
+      <div id="demo-result" class="result"></div>
+      <h3>Một số giá trị chuẩn để đối chiếu</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Chuỗi gốc</th><th>MD5</th></tr></thead>
+          <tbody>
+            <tr><td><em>(chuỗi rỗng)</em></td><td class="mono">d41d8cd98f00b204e9800998ecf8427e</td></tr>
+            <tr><td class="mono">123456</td><td class="mono">e10adc3949ba59abbe56e057f20f883e</td></tr>
+            <tr><td class="mono">password</td><td class="mono">5f4dcc3b5aa765d61d8327deb882cf99</td></tr>
+            <tr><td class="mono">coffe123</td><td class="mono">0823c3d9d5d9407f9f42befb92f4f486</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>
+      Dự án học tập <strong>md5_encryption</strong> — mã nguồn tại
+      <a href="https://github.com/7D-tfRealC/md5_encryption" target="_blank" rel="noopener">github.com/7D-tfRealC/md5_encryption</a>.
+      Bản Web này dùng HTML/CSS/JavaScript thuần, thuật toán MD5 tự viết trong <code>assets/md5.js</code>,
+      cho kết quả khớp hoàn toàn với bản Python (<code>hashlib.md5</code>) trong repo.
+    </p>
+  </footer>
+
+  <script src="assets/md5.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,237 @@
+/* coffe - giao diện bản Web. CSS tự viết, không dùng thư viện. */
+
+:root {
+  --coffee-900: #2b1a12;
+  --coffee-700: #4a2c1a;
+  --coffee-500: #8a5a33;
+  --cream: #fff8f0;
+  --cream-dark: #f3e5d3;
+  --accent: #c97b3d;
+  --accent-dark: #a85f27;
+  --text: #33241a;
+  --muted: #7a6555;
+  --border: #e3d2bf;
+  --success-bg: #e7f6ec;
+  --success-border: #9fd3ae;
+  --error-bg: #fdecec;
+  --error-border: #f0b4b4;
+  --warning-bg: #fff4d6;
+  --warning-border: #ecd28a;
+  --radius: 14px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+  background: var(--cream);
+  color: var(--text);
+  line-height: 1.55;
+}
+
+.hidden { display: none !important; }
+.mono, code { font-family: Consolas, "Courier New", monospace; word-break: break-all; }
+
+/* ---------- Hero ---------- */
+.hero {
+  background: linear-gradient(135deg, var(--coffee-900), var(--coffee-700) 60%, var(--coffee-500));
+  color: var(--cream);
+  padding: 28px 20px 22px;
+}
+.hero-inner {
+  max-width: 960px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.logo { color: #f0c297; flex: none; }
+.hero h1 { margin: 0; font-size: 2.4rem; letter-spacing: 1px; }
+.tagline { margin: 4px 0 0; color: #f3ddc4; max-width: 560px; }
+.session-chip {
+  margin-left: auto;
+  background: rgba(255, 248, 240, 0.14);
+  border: 1px solid rgba(255, 248, 240, 0.35);
+  border-radius: 999px;
+  padding: 6px 8px 6px 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.92rem;
+}
+.session-chip button {
+  border: none;
+  border-radius: 999px;
+  padding: 5px 12px;
+  background: var(--cream);
+  color: var(--coffee-700);
+  cursor: pointer;
+  font-weight: 600;
+}
+.flow {
+  max-width: 960px;
+  margin: 20px auto 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+}
+.flow-step {
+  background: rgba(255, 248, 240, 0.12);
+  border: 1px solid rgba(255, 248, 240, 0.3);
+  border-radius: 999px;
+  padding: 5px 13px;
+}
+.flow-md5 { background: var(--accent); border-color: var(--accent); font-weight: 700; }
+.flow-arrow { color: #f0c297; font-weight: 700; }
+
+/* ---------- Layout ---------- */
+.container { max-width: 960px; margin: 0 auto; padding: 22px 20px 10px; }
+
+.warning {
+  background: var(--warning-bg);
+  border: 1px solid var(--warning-border);
+  border-radius: var(--radius);
+  padding: 13px 16px;
+  margin-bottom: 18px;
+  font-size: 0.95rem;
+}
+.warning a { color: var(--accent-dark); font-weight: 600; }
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.tab {
+  border: 1px solid var(--border);
+  background: #fff;
+  color: var(--coffee-700);
+  border-radius: 999px;
+  padding: 9px 18px;
+  font-size: 0.98rem;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.tab:hover { background: var(--cream-dark); }
+.tab.active { background: var(--coffee-700); color: var(--cream); border-color: var(--coffee-700); }
+.badge {
+  background: var(--accent);
+  color: #fff;
+  border-radius: 999px;
+  padding: 1px 8px;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.message {
+  border-radius: var(--radius);
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  border: 1px solid;
+}
+.message.success { background: var(--success-bg); border-color: var(--success-border); }
+.message.error { background: var(--error-bg); border-color: var(--error-border); }
+
+.panel {
+  display: none;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  box-shadow: 0 4px 18px rgba(74, 44, 26, 0.07);
+}
+.panel.active { display: block; }
+.panel h2 { margin-top: 0; color: var(--coffee-700); }
+.hint { color: var(--muted); margin-top: -6px; }
+
+form { display: grid; gap: 14px; max-width: 520px; }
+label { display: grid; gap: 6px; font-weight: 600; font-size: 0.95rem; }
+input {
+  padding: 11px 13px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 1rem;
+  background: var(--cream);
+  color: var(--text);
+}
+input:focus { outline: 2px solid var(--accent); outline-offset: 1px; background: #fff; }
+
+button.primary {
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 12px 20px;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  justify-self: start;
+  min-width: 170px;
+}
+button.primary:hover { background: var(--accent-dark); }
+button.danger {
+  background: #fff;
+  color: #b3261e;
+  border: 1px solid #e5a49f;
+  border-radius: 10px;
+  padding: 9px 16px;
+  cursor: pointer;
+  font-weight: 600;
+  margin-top: 14px;
+}
+button.danger:hover { background: var(--error-bg); }
+
+.result {
+  margin-top: 18px;
+  background: var(--cream);
+  border: 1px dashed var(--accent);
+  border-radius: var(--radius);
+  padding: 16px;
+  max-width: 720px;
+}
+.result h3 { margin: 0 0 10px; color: var(--coffee-700); }
+.result dl { margin: 0; display: grid; gap: 8px; }
+.result dt { font-weight: 700; font-size: 0.88rem; color: var(--muted); }
+.result dd { margin: 0; }
+.hash-big {
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 1.12rem;
+  font-weight: 700;
+  color: var(--coffee-700);
+  word-break: break-all;
+}
+
+/* ---------- Bảng ---------- */
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+th, td {
+  border: 1px solid var(--border);
+  padding: 9px 11px;
+  text-align: left;
+  vertical-align: top;
+}
+th { background: var(--cream-dark); color: var(--coffee-700); white-space: nowrap; }
+td.mono { font-size: 0.85rem; }
+tbody tr:nth-child(even) { background: #fffaf3; }
+.empty { color: var(--muted); font-style: italic; }
+
+footer {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 18px 20px 34px;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+footer a { color: var(--accent-dark); font-weight: 600; }
+
+@media (max-width: 640px) {
+  .hero h1 { font-size: 1.9rem; }
+  .panel { padding: 18px 16px; }
+  button.primary { width: 100%; }
+  .session-chip { margin-left: 0; }
+}

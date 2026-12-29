@@ -2,8 +2,20 @@
 
 Dự án học tập minh họa **toàn bộ quá trình xử lý mật khẩu bằng MD5**: từ lúc
 người dùng đăng ký, mật khẩu được trộn salt, băm thành chuỗi 32 ký tự hex,
-lưu vào database SQLite, cho tới lúc đăng nhập chương trình băm lại và so
+lưu vào database, cho tới lúc đăng nhập chương trình băm lại và so
 sánh để xác thực — mà không bao giờ lưu mật khẩu gốc.
+
+## 🚀 Chạy thử ngay trên Web (không cần cài đặt)
+
+### 👉 https://7d-tfrealc.github.io/md5_encryption/
+
+Mở link trên là dùng được ngay: đăng ký, đăng nhập, đổi mật khẩu, xem
+database và demo băm MD5 trực tiếp trên trình duyệt. Bản Web viết bằng
+HTML/CSS/JavaScript thuần, thuật toán MD5 tự viết trong `assets/md5.js`
+(cho kết quả khớp hoàn toàn với `hashlib.md5` của Python), database nằm
+trong `localStorage` của trình duyệt bạn đang dùng nên mỗi trình duyệt/máy
+có dữ liệu riêng. Repo còn có bản Python + SQLite chạy local trong thư
+mục `coffe/` cho ai muốn xem cách làm phía máy chủ.
 
 > ⚠️ **Đọc trước khi dùng**
 >
@@ -54,7 +66,12 @@ cài thêm bất kỳ thư viện nào, không dùng ORM, SQL viết tay.
 ```text
 md5_encryption/
 ├── README.md              <- file này: giải thích toàn bộ quá trình
-├── chay_coffe.bat         <- Windows: bấm đúp để chạy ứng dụng
+├── index.html             <- bản Web chạy trên GitHub Pages
+├── assets/
+│   ├── md5.js             <- thuật toán MD5 tự viết bằng JavaScript
+│   ├── app.js             <- nghiệp vụ Web: đăng ký/đăng nhập/database localStorage
+│   └── style.css          <- giao diện bản Web
+├── chay_coffe.bat         <- Windows: bấm đúp để chạy ứng dụng Python
 ├── schema.sql             <- cấu trúc bảng database (tham khảo)
 ├── .gitignore             <- chặn không đẩy file .db lên GitHub
 ├── coffe/                 <- mã nguồn ứng dụng
@@ -76,6 +93,19 @@ trữ, `service.py` nối hai tầng lại thành nghiệp vụ đăng ký/đăn
 Nhờ vậy mỗi phần kiểm thử độc lập được.
 
 ## 3. Cách chạy
+
+### Chạy trên Web (dễ nhất, không cài đặt)
+
+Mở **https://7d-tfrealc.github.io/md5_encryption/** trên bất kỳ trình duyệt
+nào (máy tính hay điện thoại đều được) và dùng ngay các tab Đăng ký /
+Đăng nhập / Đổi mật khẩu / Database / Demo MD5. Trang được xuất bản bằng
+GitHub Pages từ chính repo này (nhánh `main`, thư mục gốc). Lưu ý: database
+của bản Web nằm trong `localStorage` của trình duyệt bạn đang dùng, nên tài
+khoản đăng ký trên máy này sẽ không đăng nhập được trên máy khác — muốn
+database dùng chung cho mọi người thì cần một máy chủ backend thật (như bản
+Python + SQLite trong repo, triển khai lên một dịch vụ hosting).
+
+### Chạy bản Python trên máy của bạn
 
 Yêu cầu duy nhất: **Python 3.10 trở lên**. Không cần `pip install` gì cả.
 
@@ -409,6 +439,15 @@ Dự án được thực hiện theo các bước sau:
    thật (đăng ký, đăng nhập đúng/sai, xem database) trước khi đẩy code.
 9. **Đẩy lên GitHub**: tạo repo `md5_encryption` kèm README này, push toàn
    bộ mã nguồn và kiểm tra lại nội dung trên GitHub sau khi push.
+10. **Build bản Web chạy ngay trên link**: viết lại giao diện bằng
+    HTML/CSS/JavaScript thuần (`index.html`, `assets/`), tự viết thuật toán
+    MD5 trong `assets/md5.js` và đối chiếu với `hashlib.md5` của Python ở
+    12 trường hợp (gồm chuỗi rỗng, tiếng Việt có dấu, chuỗi dài và các độ
+    dài biên của thuật toán đệm) — khớp toàn bộ. Database bản Web dùng
+    `localStorage` của trình duyệt với cùng cấu trúc bản ghi
+    (username, salt, password_hash). Sau đó bật GitHub Pages để ai mở link
+    https://7d-tfrealc.github.io/md5_encryption/ cũng chạy thử được ngay
+    mà không cần tải code về máy.
 
 ## 11. Câu hỏi thường gặp
 

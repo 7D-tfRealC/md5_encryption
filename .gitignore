@@ -1,0 +1,16 @@
+# Database chua hash mat khau cua nguoi dung that: khong day len GitHub
+data/*.db
+*.db
+*.sqlite3
+
+# File tam cua Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# He dieu hanh / trinh soan thao
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
